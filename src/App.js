@@ -26,8 +26,21 @@ function App() {
     }
   });
 
+  const[filter, setFilter] = useState("all")
+
   const addTasks = (title, description) => {
-    setTasks([...tasks, {id: Date.now(), title, description}])
+    setTasks([...tasks, {id: Date.now(), title, description, completed: false}])
+  }
+
+  const toggleTask = (id) => {
+    setTasks(tasks => {
+      return tasks.map(task => {
+        if (task.id === id ){
+          return {...task, completed: !task.completed}
+        }
+        return task
+      })
+    })
   }
 
   useEffect(() => {
@@ -51,10 +64,30 @@ function App() {
     setProjects([])
   }
 
+  const clearTasks = () =>{
+    localStorage.removeItem("tasks");
+    setTasks([])
+  }
+
   const deleteProject = (id) => {
     const updatedProjects = projects.filter(project => project.id !== id)
     setProjects(updatedProjects)
   }
+
+  const deleteTask = (id) => {
+    const updatedTasks = tasks.filter(task => task.id !== id)
+    setTasks(updatedTasks)
+  } 
+
+  const filteredTasks = 
+    filter === "all" ? tasks :
+    filter === "completed" ? tasks.filter(task => task.completed === true) :
+    tasks.filter(task => task.completed === false);
+
+  const handleSelection = (e) => {
+    setFilter(e.target.value);
+  }
+
   return (
     <div>
       <h1>A SAMPLE PORTFOLIO</h1>
@@ -71,13 +104,24 @@ function App() {
 
       <p className = "bio">Total projects: {projects.length}</p>
 
-      {projects && projects.map((project)=>(
+      {projects.map((project)=>(
         <ProjectCard key = {project.id} title = {project.title} description = {project.description} deleteProject = {deleteProject} id = {project.id}/>
       ))}
+
+      <p className = "bio">Total Tasks: {tasks.length}</p>
+
+      <select onChange = {handleSelection}>
+        <option value = "all">All</option>
+        <option value = "completed">Completed</option>
+        <option value = "incomplete">Incomplete</option>
+      </select>
       
-      {tasks && tasks.map((task)=> (
-        <TaskCard key = {task.id} title = {task.title} description = {task.description} />
+      {filteredTasks.map((task)=> (
+        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask}/>
       ))}
+
+      <button onClick = {clearTasks}>Delete All Tasks</button>
+      
     </div>
   );
 }
