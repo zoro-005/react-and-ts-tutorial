@@ -28,9 +28,9 @@ function App() {
 
   const[filter, setFilter] = useState("all")
 
-  const addTasks = (title, description) => {
-    setTasks([...tasks, {id: Date.now(), title, description, completed: false}])
-  }
+  const [showCompleted, setShowCompleted] = useState(true);
+
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   const toggleTask = (id) => {
     setTasks(tasks => {
@@ -59,6 +59,10 @@ function App() {
     setProjects([...projects, {id: Date.now(), title, description}]);
   }
 
+  const addTasks = (title, description, category) => {
+    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category}])
+  }
+
   const clearProjects = () => {
     localStorage.removeItem("projects");
     setProjects([])
@@ -79,13 +83,42 @@ function App() {
     setTasks(updatedTasks)
   } 
 
-  const filteredTasks = 
+  const toggleShowCompleted = () => {
+    setShowCompleted(!showCompleted);
+  }
+
+  const filteredTasks = categoryFilter !== "all"? tasks.filter(task => task.category === categoryFilter):
+    !showCompleted ? tasks.filter(task => !task.completed):
     filter === "all" ? tasks :
-    filter === "completed" ? tasks.filter(task => task.completed === true) :
-    tasks.filter(task => task.completed === false);
+    filter === "completed" ? tasks.filter(task => task.completed) :
+    tasks.filter(task => !task.completed);
 
   const handleSelection = (e) => {
     setFilter(e.target.value);
+  }
+
+  const handleCategory = (e) => {
+    setCategoryFilter(e.target.value);
+  }
+
+  const completedTaskCount = () =>{
+    const completedTasks = tasks.filter(task => task.completed)
+    return completedTasks.length;
+  }
+
+  const editTask = (id, title, description, category) => {
+    const updatedTasks = tasks.map(task => {
+      if (task.id === id) {
+        return {
+          ...task,
+          title,
+          description,
+          category
+        };
+      }
+      return task;
+    })
+    setTasks(updatedTasks);
   }
 
   return (
@@ -110,14 +143,26 @@ function App() {
 
       <p className = "bio">Total Tasks: {tasks.length}</p>
 
+      <p className = "bio">Completed Tasks: {completedTaskCount()}</p>
+
       <select onChange = {handleSelection}>
         <option value = "all">All</option>
         <option value = "completed">Completed</option>
         <option value = "incomplete">Incomplete</option>
       </select>
+
+      <select onChange = {handleCategory}>
+        <option value = "all">All</option>
+        <option value = "work">Work</option>
+        <option value = "personal">Personal</option>
+        <option value = "school">School</option>
+        <option value = "uncategorized">Uncategorized</option>
+      </select>
+
+      <button className = "button" onClick = {toggleShowCompleted}>{showCompleted ? "Hide Completed" : "Show Completed"}</button>
       
       {filteredTasks.map((task)=> (
-        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask}/>
+        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask}/>
       ))}
 
       <button onClick = {clearTasks}>Delete All Tasks</button>
