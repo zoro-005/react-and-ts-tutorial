@@ -32,6 +32,12 @@ function App() {
 
   const [categoryFilter, setCategoryFilter] = useState("all");
 
+  const [lastFilter, setLastFilter] = useState("none");
+
+  const[sortBy, setSortBy] = useState("title");
+
+  const[sortOrder, setSortOrder] = useState(true);
+
   const toggleTask = (id) => {
     setTasks(tasks => {
       return tasks.map(task => {
@@ -59,8 +65,8 @@ function App() {
     setProjects([...projects, {id: Date.now(), title, description}]);
   }
 
-  const addTasks = (title, description, category) => {
-    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category}])
+  const addTasks = (title, description, category, dueDate) => {
+    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category, dueDate}])
   }
 
   const clearProjects = () => {
@@ -85,20 +91,17 @@ function App() {
 
   const toggleShowCompleted = () => {
     setShowCompleted(!showCompleted);
+    setLastFilter('showCompleted')
   }
-
-  const filteredTasks = categoryFilter !== "all"? tasks.filter(task => task.category === categoryFilter):
-    !showCompleted ? tasks.filter(task => !task.completed):
-    filter === "all" ? tasks :
-    filter === "completed" ? tasks.filter(task => task.completed) :
-    tasks.filter(task => !task.completed);
 
   const handleSelection = (e) => {
     setFilter(e.target.value);
+    setLastFilter('completion');
   }
 
   const handleCategory = (e) => {
     setCategoryFilter(e.target.value);
+    setLastFilter('category');
   }
 
   const completedTaskCount = () =>{
@@ -106,20 +109,86 @@ function App() {
     return completedTasks.length;
   }
 
-  const editTask = (id, title, description, category) => {
+  const handleSortCategory = (e) => {
+    setSortBy(e.target.value)
+  }
+
+  const toggleSort = () => {
+    setSortOrder(!sortOrder);
+  }
+
+  const editTask = (id, title, description, category, dueDate) => {
     const updatedTasks = tasks.map(task => {
       if (task.id === id) {
         return {
           ...task,
           title,
           description,
-          category
+          category,
+          dueDate
         };
       }
       return task;
     })
     setTasks(updatedTasks);
   }
+
+  const filteredTasks = (() => {
+    let result = tasks;
+    if (lastFilter === "category" && categoryFilter !== "all") {
+      result = result.filter(task => task.category === categoryFilter);
+      if (showCompleted === false) {
+        result = result.filter(task => !task.completed);
+      } else if (filter !== "all") {
+        result = result.filter(task => filter === "completed" ? task.completed : !task.completed);
+      }
+    } else if (lastFilter === "showCompleted" && showCompleted === false) {
+      result = result.filter(task => !task.completed);
+      if (categoryFilter !== "all") {
+        result = result.filter(task => task.category === categoryFilter);
+      }
+    } else if (lastFilter === "showCompleted" && showCompleted === true) {
+      if (categoryFilter !== "all") {
+        result = result.filter(task => task.category === categoryFilter);
+      }
+      if (filter !== "all") {
+        result = result.filter(task => filter === "completed" ? task.completed : !task.completed);
+      }
+    } else if (lastFilter === "completion") {
+      if (filter !== "all") {
+        result = result.filter(task => filter === "completed" ? task.completed : !task.completed);
+      }
+      if (categoryFilter !== "all") {
+        result = result.filter(task => task.category === categoryFilter);
+      }
+      if (showCompleted === false) {
+        result = result.filter(task => !task.completed);
+      }
+    } else {
+      if (categoryFilter !== "all") {
+        result = result.filter(task => task.category === categoryFilter);
+      }
+      if (showCompleted === false) {
+        result = result.filter(task => !task.completed);
+      } else if (filter !== "all") {
+        result = result.filter(task => filter === "completed" ? task.completed : !task.completed);
+      }
+    }
+    if (sortBy === "title"){
+      if (sortOrder){
+        result = [...result].sort((a, b) => a.title.localeCompare(b.title));
+      } else {
+        result = [...result].sort((a, b) => b.title.localeCompare(a.title));
+      }
+    } else if (sortBy === "dueDate"){
+      if (sortOrder){
+        result = [...result].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      } else {
+        result = [...result].sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+      }
+    }
+    return result;
+  })();
 
   return (
     <div>
@@ -133,7 +202,7 @@ function App() {
 
       <TaskForm addTasks = {addTasks} />
 
-      <button onClick = {clearProjects}>Delete All Projects</button>
+      <button className="button" onClick = {clearProjects}>Delete All Projects</button>
 
       <p className = "bio">Total projects: {projects.length}</p>
 
@@ -145,27 +214,38 @@ function App() {
 
       <p className = "bio">Completed Tasks: {completedTaskCount()}</p>
 
-      <select onChange = {handleSelection}>
-        <option value = "all">All</option>
-        <option value = "completed">Completed</option>
-        <option value = "incomplete">Incomplete</option>
-      </select>
+      <div className = "filter-controls">
+        <select onChange = {handleSelection}>
+          <option value = "all">All</option>
+          <option value = "completed">Completed</option>
+          <option value = "incomplete">Incomplete</option>
+        </select>
 
-      <select onChange = {handleCategory}>
-        <option value = "all">All</option>
-        <option value = "work">Work</option>
-        <option value = "personal">Personal</option>
-        <option value = "school">School</option>
-        <option value = "uncategorized">Uncategorized</option>
-      </select>
+        <select onChange = {handleCategory}>
+          <option value = "all">All</option>
+          <option value = "work">Work</option>
+          <option value = "personal">Personal</option>
+          <option value = "school">School</option>
+          <option value = "uncategorized">Uncategorized</option>
+        </select>
 
-      <button className = "button" onClick = {toggleShowCompleted}>{showCompleted ? "Hide Completed" : "Show Completed"}</button>
+        <select onChange = {handleSortCategory}>
+          <option value = "title">By title</option>
+          <option value = "dueDate">By due date</option>
+        </select>
+
+        <button onClick = {toggleSort}>Sort order: {sortOrder ? 'Ascending': 'Descending'}</button>
+
+        <button className = "button" onClick = {toggleShowCompleted}>{showCompleted ? "Hide Completed" : "Show Completed"}</button>
+
+        <button className="button" onClick = {clearTasks}>Delete All Tasks</button>
+      </div>
       
       {filteredTasks.map((task)=> (
-        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask}/>
+        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask} dueDate = {task.dueDate}/>
       ))}
 
-      <button onClick = {clearTasks}>Delete All Tasks</button>
+      
       
     </div>
   );

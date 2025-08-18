@@ -5,6 +5,7 @@ function TaskCard(props){
     const [title, setTitle] = useState(props.title);
     const [description, setDescription] = useState(props.description);   
     const [category, setCategory] = useState(props.category); 
+    const [dueDate, setDueDate] = useState(props.dueDate); 
 
     const toggleEdit = () => {
         setEditFormVisible(!editFormVisible);
@@ -12,20 +13,21 @@ function TaskCard(props){
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        props.editTask(props.id, title, description, category);
+        props.editTask(props.id, title, description, category, dueDate);
         setEditFormVisible(false);
     }
 
     return <div className = {`task-card ${props.completed? "task-completed": ""}`}>
         <h3>{props.title}</h3>
         <p>{props.description}</p>
-        <p>{props.category}</p>
+        <p>Category: {props.category}</p>
+        <p>Due date: {props.dueDate || "no due date"}</p>
         <p>Task Status: {props.completed ?"Completed":"Incomplete"}</p>
         <button onClick = {() => props.toggleTask(props.id)}>Mark task as : {!props.completed ?"Completed":"Incomplete"}</button>
         <button onClick = {()=>props.deleteTask(props.id)}>Delete this task</button>
         <button className = "button" onClick = {toggleEdit}>Edit</button>
 
-        {editFormVisible ? <form onSubmit = {handleSubmit}> 
+        {editFormVisible ? <form onSubmit = {handleSubmit} className = "task-form"> 
             <label>Task Title</label>
             <input className="form-input" type = "text" value = {title} required onChange = {(e) => setTitle(e.target.value)}/>
             <label>Task Description </label>
@@ -37,6 +39,8 @@ function TaskCard(props){
                 <option value = "school">School</option>
                 <option value = "uncategorized">Uncategorized</option>
             </select>
+            <label>Due Date</label>
+            <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>
             <input className="form-input" type = "submit" value = "edit task"></input>
         </form>:""}
     </div>

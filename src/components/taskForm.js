@@ -4,16 +4,18 @@ function TaskForm({addTasks}){
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');   
     const [category, setCategory] = useState('work');   
+    const [dueDate, setDueDate] = useState('');   
     
     const handleSubmit = (e) => {
         e.preventDefault();
-        addTasks(title, description, category);
+        addTasks(title, description, category, dueDate);
         setTitle('');
         setDescription('');
         setCategory('work')
+        setDueDate('');
     }
     return <div>
-        <form className = "project-form" onSubmit = {handleSubmit}>
+        <form className = "task-form" onSubmit = {handleSubmit}>
             <label>Task Title</label>
             <input className="form-input" type = "text" value = {title} required onChange = {(e) => setTitle(e.target.value)}/>
             <label>Task Description </label>
@@ -25,6 +27,8 @@ function TaskForm({addTasks}){
                 <option value = "school">School</option>
                 <option value = "uncategorized">Uncategorized</option>
             </select>
+            <label>Due Date</label>
+            <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>
             <input className="form-input" type = "submit" value = "add task"></input>
         </form>
     </div>
