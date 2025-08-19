@@ -23,6 +23,7 @@ function TaskCard(props){
         <p>Category: {props.category}</p>
         <p>Due date: {props.dueDate || "no due date"}</p>
         <p>Task Status: {props.completed ?"Completed":"Incomplete"}</p>
+        {props.completed && props.completedAt && <p>Task completed at: {props.completedAt}</p>}
         <button onClick = {() => props.toggleTask(props.id)}>Mark task as : {!props.completed ?"Completed":"Incomplete"}</button>
         <button onClick = {()=>props.deleteTask(props.id)}>Delete this task</button>
         <button className = "button" onClick = {toggleEdit}>Edit</button>

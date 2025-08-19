@@ -38,16 +38,35 @@ function App() {
 
   const[sortOrder, setSortOrder] = useState(true);
 
+  const [completionMessage, setCompletionMessage] = useState(""); 
+
   const toggleTask = (id) => {
     setTasks(tasks => {
       return tasks.map(task => {
-        if (task.id === id ){
-          return {...task, completed: !task.completed}
+        if (task.id === id) {
+          if (!task.completed) {
+            const now = new Date(Date.now() + 330 * 60000);
+            setCompletionMessage("Task Completed");
+            return {
+              ...task,
+              completed: !task.completed,
+              completedAt: now.toISOString().slice(0, 16).replace('T', ' ')
+            };
+          } else {
+            return {
+              ...task,
+              completed: !task.completed,
+              completedAt: ""
+            };
+          }
         }
-        return task
-      })
-    })
-  }
+        return task;
+      });
+    });
+    setTimeout(() => {
+      setCompletionMessage("");
+    }, 3000);
+};
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks))
@@ -66,7 +85,7 @@ function App() {
   }
 
   const addTasks = (title, description, category, dueDate) => {
-    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category, dueDate}])
+    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category, dueDate, completedAt: ""}])
   }
 
   const clearProjects = () => {
@@ -215,6 +234,10 @@ function App() {
       <p className = "bio">Completed Tasks: {completedTaskCount()}</p>
 
       <div className = "filter-controls">
+        {completionMessage && <div className = "completion-message">
+          Task marked completed
+        </div>}
+
         <select onChange = {handleSelection}>
           <option value = "all">All</option>
           <option value = "completed">Completed</option>
@@ -242,7 +265,7 @@ function App() {
       </div>
       
       {filteredTasks.map((task)=> (
-        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask} dueDate = {task.dueDate}/>
+        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask} dueDate = {task.dueDate} completedAt = {task.completedAt}/>
       ))}
 
       

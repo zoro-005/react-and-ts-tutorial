@@ -90,3 +90,15 @@ button:hover {
     padding: 8px;
   }
 }
+
+.completion-message {
+  background-color: #28a745; /* Green background for success */
+  color: white; /* White text for contrast */
+  padding: 0.5rem 1rem; /* Padding for readability */
+  border-radius: 4px; /* Rounded corners like buttons */
+  margin-bottom: 1rem; /* Space below message */
+  text-align: center; /* Center text */
+  font-weight: bold; /* Bold text for emphasis */
+  max-width: 300px; /* Limit width for neat appearance */
+  align-self: center; /* Center within flex container */
+}
