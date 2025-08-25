@@ -1,23 +1,21 @@
 import './App.css';
-import ProjectCard from './components/projectCard';
-import ProjectForm from './components/projectForm';
-import TaskForm from './components/taskForm';
-import TaskCard from './components/taskCard';
 import { useState, useEffect } from 'react';
-
+import { Routes, Route } from 'react-router-dom';
+import Home from './components/home';
+import TaskDetail from './components/taskDetail';
 
 function App() {
-  const [isBioVisible, setIsBioVisible] = useState(false)
-  const [projects, setProjects] = useState(()=>{
+  const [isBioVisible, setIsBioVisible] = useState(false);
+  const [projects, setProjects] = useState(() => {
     const saved = localStorage.getItem("projects");
-    try{
+    try {
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
   });
 
-  const [tasks, setTasks] = useState(()=>{
+  const [tasks, setTasks] = useState(() => {
     const saved = localStorage.getItem("tasks");
     try {
       return saved ? JSON.parse(saved) : [];
@@ -26,19 +24,13 @@ function App() {
     }
   });
 
-  const[filter, setFilter] = useState("all")
-
+  const [filter, setFilter] = useState("all");
   const [showCompleted, setShowCompleted] = useState(true);
-
   const [categoryFilter, setCategoryFilter] = useState("all");
-
   const [lastFilter, setLastFilter] = useState("none");
-
-  const[sortBy, setSortBy] = useState("title");
-
-  const[sortOrder, setSortOrder] = useState(true);
-
-  const [completionMessage, setCompletionMessage] = useState(""); 
+  const [sortBy, setSortBy] = useState("title");
+  const [sortOrder, setSortOrder] = useState(true);
+  const [completionMessage, setCompletionMessage] = useState("");
 
   const toggleTask = (id) => {
     setTasks(tasks => {
@@ -66,91 +58,85 @@ function App() {
     setTimeout(() => {
       setCompletionMessage("");
     }, 3000);
-};
+  };
 
   useEffect(() => {
-    localStorage.setItem("tasks", JSON.stringify(tasks))
-  }, [tasks])
-  
-  useEffect(()=>{
-    localStorage.setItem("projects", JSON.stringify(projects))
-  }, [projects])
-  
-  const handleBio = () =>{
-      setIsBioVisible(!isBioVisible)
-  }
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
+
+  useEffect(() => {
+    localStorage.setItem("projects", JSON.stringify(projects));
+  }, [projects]);
+
+  const handleBio = () => {
+    setIsBioVisible(!isBioVisible);
+  };
 
   const addProject = (title, description) => {
-    setProjects([...projects, {id: Date.now(), title, description}]);
-  }
+    setProjects([...projects, { id: Date.now(), title, description }]);
+  };
 
   const addTasks = (title, description, category, dueDate) => {
-    setTasks([...tasks, {id: Date.now(), title, description, completed: false, category, dueDate, completedAt: ""}])
-  }
+    setTasks([...tasks, { id: Date.now(), title, description, completed: false, category, dueDate, completedAt: "" }]);
+  };
 
   const clearProjects = () => {
     localStorage.removeItem("projects");
-    setProjects([])
-  }
+    setProjects([]);
+  };
 
-  const clearTasks = () =>{
+  const clearTasks = () => {
     localStorage.removeItem("tasks");
-    setTasks([])
-  }
+    setTasks([]);
+  };
 
   const deleteProject = (id) => {
-    const updatedProjects = projects.filter(project => project.id !== id)
-    setProjects(updatedProjects)
-  }
+    const updatedProjects = projects.filter(project => project.id !== id);
+    setProjects(updatedProjects);
+  };
 
   const deleteTask = (id) => {
-    const updatedTasks = tasks.filter(task => task.id !== id)
-    setTasks(updatedTasks)
-  } 
+    const updatedTasks = tasks.filter(task => task.id !== id);
+    setTasks(updatedTasks);
+  };
 
   const toggleShowCompleted = () => {
     setShowCompleted(!showCompleted);
-    setLastFilter('showCompleted')
-  }
+    setLastFilter('showCompleted');
+  };
 
   const handleSelection = (e) => {
     setFilter(e.target.value);
     setLastFilter('completion');
-  }
+  };
 
   const handleCategory = (e) => {
     setCategoryFilter(e.target.value);
     setLastFilter('category');
-  }
+  };
 
-  const completedTaskCount = () =>{
-    const completedTasks = tasks.filter(task => task.completed)
+  const completedTaskCount = () => {
+    const completedTasks = tasks.filter(task => task.completed);
     return completedTasks.length;
-  }
+  };
 
   const handleSortCategory = (e) => {
-    setSortBy(e.target.value)
-  }
+    setSortBy(e.target.value);
+  };
 
   const toggleSort = () => {
     setSortOrder(!sortOrder);
-  }
+  };
 
   const editTask = (id, title, description, category, dueDate) => {
     const updatedTasks = tasks.map(task => {
       if (task.id === id) {
-        return {
-          ...task,
-          title,
-          description,
-          category,
-          dueDate
-        };
+        return { ...task, title, description, category, dueDate };
       }
       return task;
-    })
+    });
     setTasks(updatedTasks);
-  }
+  };
 
   const filteredTasks = (() => {
     let result = tasks;
@@ -193,14 +179,14 @@ function App() {
         result = result.filter(task => filter === "completed" ? task.completed : !task.completed);
       }
     }
-    if (sortBy === "title"){
-      if (sortOrder){
+    if (sortBy === "title") {
+      if (sortOrder) {
         result = [...result].sort((a, b) => a.title.localeCompare(b.title));
       } else {
         result = [...result].sort((a, b) => b.title.localeCompare(a.title));
       }
-    } else if (sortBy === "dueDate"){
-      if (sortOrder){
+    } else if (sortBy === "dueDate") {
+      if (sortOrder) {
         result = [...result].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
       } else {
         result = [...result].sort((a, b) => b.dueDate.localeCompare(a.dueDate));
@@ -210,67 +196,40 @@ function App() {
   })();
 
   return (
-    <div>
-      <h1>A SAMPLE PORTFOLIO</h1>
-
-      <button onClick={handleBio}>{isBioVisible? "Hide bio": "Show bio"}</button>
-
-      { isBioVisible && <p className = "bio">computer science graduate in 2026</p>}
-
-      <ProjectForm addProject = {addProject}/>
-
-      <TaskForm addTasks = {addTasks} />
-
-      <button className="button" onClick = {clearProjects}>Delete All Projects</button>
-
-      <p className = "bio">Total projects: {projects.length}</p>
-
-      {projects.map((project)=>(
-        <ProjectCard key = {project.id} title = {project.title} description = {project.description} deleteProject = {deleteProject} id = {project.id}/>
-      ))}
-
-      <p className = "bio">Total Tasks: {tasks.length}</p>
-
-      <p className = "bio">Completed Tasks: {completedTaskCount()}</p>
-
-      <div className = "filter-controls">
-        {completionMessage && <div className = "completion-message">
-          Task marked completed
-        </div>}
-
-        <select onChange = {handleSelection}>
-          <option value = "all">All</option>
-          <option value = "completed">Completed</option>
-          <option value = "incomplete">Incomplete</option>
-        </select>
-
-        <select onChange = {handleCategory}>
-          <option value = "all">All</option>
-          <option value = "work">Work</option>
-          <option value = "personal">Personal</option>
-          <option value = "school">School</option>
-          <option value = "uncategorized">Uncategorized</option>
-        </select>
-
-        <select onChange = {handleSortCategory}>
-          <option value = "title">By title</option>
-          <option value = "dueDate">By due date</option>
-        </select>
-
-        <button onClick = {toggleSort}>Sort order: {sortOrder ? 'Ascending': 'Descending'}</button>
-
-        <button className = "button" onClick = {toggleShowCompleted}>{showCompleted ? "Hide Completed" : "Show Completed"}</button>
-
-        <button className="button" onClick = {clearTasks}>Delete All Tasks</button>
-      </div>
-      
-      {filteredTasks.map((task)=> (
-        <TaskCard key = {task.id} title = {task.title} description = {task.description} completed = {task.completed} category = {task.category} toggleTask = {toggleTask} id = {task.id} deleteTask = {deleteTask} editTask = {editTask} dueDate = {task.dueDate} completedAt = {task.completedAt}/>
-      ))}
-
-      
-      
-    </div>
+    <Routes>
+      <Route path="/" element={
+        <Home
+          isBioVisible={isBioVisible}
+          handleBio={handleBio}
+          projects={projects}
+          addProject={addProject}
+          clearProjects={clearProjects}
+          deleteProject={deleteProject}
+          tasks={tasks}
+          addTasks={addTasks}
+          clearTasks={clearTasks}
+          filteredTasks={filteredTasks}
+          completionMessage={completionMessage}
+          filter={filter}
+          showCompleted={showCompleted}
+          categoryFilter={categoryFilter}
+          lastFilter={lastFilter}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          toggleTask={toggleTask}
+          deleteTask={deleteTask}
+          editTask={editTask}
+          toggleShowCompleted={toggleShowCompleted}
+          handleSelection={handleSelection}
+          handleCategory={handleCategory}
+          handleSortCategory={handleSortCategory}
+          toggleSort={toggleSort}
+          completedTaskCount={completedTaskCount}
+        />
+      } />
+      <Route path="/task/:id" element={<TaskDetail tasks={tasks} />} />
+    </Routes>
   );
 }
+
 export default App;
