@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 function TaskCard(props){
     const [editFormVisible, setEditFormVisible] = useState(false);
@@ -18,7 +19,7 @@ function TaskCard(props){
     }
 
     return <div className = {`task-card ${props.completed? "task-completed": ""}`}>
-        <h3>{props.title}</h3>
+        <h2><Link to={`/task/${props.id}`}>{props.title}</Link></h2>
         <p>{props.description}</p>
         <p>Category: {props.category}</p>
         <p>Due date: {props.dueDate || "no due date"}</p>

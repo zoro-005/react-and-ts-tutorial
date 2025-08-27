@@ -1,22 +1,56 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom'; 
+import {useState} from 'react'
+import '../App.css'
 
-function TaskDetail({ tasks }) {
+function TaskDetail({ tasks, editTask }) {
   const { id } = useParams();
-  const task = tasks.find(task => task.id === parseInt(id));
+  const task = tasks.find(task => task.id === Number(id));
+  const [isEditing, setIsEditing] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description);   
+  const [category, setCategory] = useState(task.category); 
+  const [dueDate, setDueDate] = useState(task.dueDate);
+  const editForm = () => {
+    setIsEditing(!isEditing);
+  }
+  const handleSubmit = (e) =>{
+    e.preventDefault();
+    editTask(task.id, title, description, category, dueDate);
+    setIsEditing(false);
+  }
 
   if (!task) {
     return <div>Task not found</div>;
   }
 
   return (
-    <div className="task-detail">
-      <h2>{task.title}</h2>
-      <p>Description: {task.description}</p>
-      <p>Category: {task.category}</p>
-      <p>Due Date: {task.dueDate || "No due date"}</p>
-      <p>Status: {task.completed ? "Completed" : "Incomplete"}</p>
-      {task.completed && task.completedAt && <p>Completed At: {task.completedAt}</p>}
-      <Link to="/">Back to Home</Link>
+    <div>
+      <div className="task-detail">
+        <h2>{task.title}</h2>
+        <p>Description: {task.description}</p>
+        <p>Category: {task.category}</p>
+        <p>Due Date: {task.dueDate || "No due date"}</p>
+        <p>Status: {task.completed ? "Completed" : "Incomplete"}</p>
+        {task.completed && task.completedAt && <p>Completed At: {task.completedAt}</p>}
+        <button onClick = {editForm}>Edit task</button>
+        <Link to="/">Back to Home</Link>
+      </div>
+      {isEditing && <form onSubmit = {handleSubmit} className = "task-form"> 
+            <label>Task Title</label>
+            <input className="form-input" type = "text" value = {title} required onChange = {(e) => setTitle(e.target.value)}/>
+            <label>Task Description </label>
+            <input className="form-input" type = "text" value = {description} required onChange = {(e) => setDescription(e.target.value)}/>
+            <label>Task Category </label>
+            <select value = {category}onChange = {(e) => setCategory(e.target.value)}>
+                <option value = "work">Work</option>
+                <option value = "personal">Personal</option>
+                <option value = "school">School</option>
+                <option value = "uncategorized">Uncategorized</option>
+            </select>
+            <label>Due Date</label>
+            <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>
+            <input className="form-input" type = "submit" value = "edit task"></input>
+        </form>}
     </div>
   );
 }

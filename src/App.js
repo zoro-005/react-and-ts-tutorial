@@ -227,7 +227,7 @@ function App() {
           completedTaskCount={completedTaskCount}
         />
       } />
-      <Route path="/task/:id" element={<TaskDetail tasks={tasks} />} />
+      <Route path="/task/:id" element={<TaskDetail tasks={tasks} editTask = {editTask} />} />
     </Routes>
   );
 }
