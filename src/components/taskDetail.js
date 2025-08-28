@@ -1,9 +1,10 @@
-import { useParams, Link } from 'react-router-dom'; 
+import { useParams, Link, useNavigate } from 'react-router-dom'; 
 import {useState} from 'react'
 import '../App.css'
 
-function TaskDetail({ tasks, editTask }) {
+function TaskDetail({ tasks, editTask, deleteTask }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const task = tasks.find(task => task.id === Number(id));
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
@@ -18,7 +19,11 @@ function TaskDetail({ tasks, editTask }) {
     editTask(task.id, title, description, category, dueDate);
     setIsEditing(false);
   }
-
+  const handleDelete = (id) => {
+    const taskID = id;
+    navigate("/", {replace : true});
+    setTimeout(()=>{deleteTask(taskID)}, 1); 
+  }
   if (!task) {
     return <div>Task not found</div>;
   }
@@ -33,6 +38,7 @@ function TaskDetail({ tasks, editTask }) {
         <p>Status: {task.completed ? "Completed" : "Incomplete"}</p>
         {task.completed && task.completedAt && <p>Completed At: {task.completedAt}</p>}
         <button onClick = {editForm}>Edit task</button>
+        <button onClick = {()=> {handleDelete(task.id)}}> Delete task</button>
         <Link to="/">Back to Home</Link>
       </div>
       {isEditing && <form onSubmit = {handleSubmit} className = "task-form"> 
