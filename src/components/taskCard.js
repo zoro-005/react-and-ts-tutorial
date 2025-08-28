@@ -6,6 +6,7 @@ function TaskCard(props){
     const [title, setTitle] = useState(props.title);
     const [description, setDescription] = useState(props.description);   
     const [category, setCategory] = useState(props.category); 
+    const [priority, setPriority] = useState(props.priority); 
     const [dueDate, setDueDate] = useState(props.dueDate); 
 
     const toggleEdit = () => {
@@ -14,7 +15,7 @@ function TaskCard(props){
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        props.editTask(props.id, title, description, category, dueDate);
+        props.editTask(props.id, title, description, category, dueDate, priority);
         setEditFormVisible(false);
     }
 
@@ -24,6 +25,7 @@ function TaskCard(props){
         <p>Category: {props.category}</p>
         <p>Due date: {props.dueDate || "no due date"}</p>
         <p>Task Status: {props.completed ?"Completed":"Incomplete"}</p>
+        <p>Task Priority: {props.priority}</p>
         {props.completed && props.completedAt && <p>Task completed at: {props.completedAt}</p>}
         <button onClick = {() => props.toggleTask(props.id)}>Mark task as : {!props.completed ?"Completed":"Incomplete"}</button>
         <button onClick = {()=>props.deleteTask(props.id)}>Delete this task</button>
@@ -40,6 +42,12 @@ function TaskCard(props){
                 <option value = "personal">Personal</option>
                 <option value = "school">School</option>
                 <option value = "uncategorized">Uncategorized</option>
+            </select>
+            <label>Task Priority</label>
+            <select value  = {priority} onChange = {(e) => setPriority(e.target.value)}>
+                <option value = "high">High</option>
+                <option value = "medium">Medium</option>
+                <option value = "low">Low</option>
             </select>
             <label>Due Date</label>
             <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>

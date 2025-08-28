@@ -4,14 +4,16 @@ function TaskForm({addTasks}){
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');   
     const [category, setCategory] = useState('work');   
-    const [dueDate, setDueDate] = useState('');   
+    const [dueDate, setDueDate] = useState(''); 
+    const [priority, setPriority] = useState('low');   
     
     const handleSubmit = (e) => {
         e.preventDefault();
-        addTasks(title, description, category, dueDate);
+        addTasks(title, description, category, dueDate, priority);
         setTitle('');
         setDescription('');
         setCategory('work')
+        setPriority('low')
         setDueDate('');
     }
     return <div>
@@ -26,6 +28,12 @@ function TaskForm({addTasks}){
                 <option value = "personal">Personal</option>
                 <option value = "school">School</option>
                 <option value = "uncategorized">Uncategorized</option>
+            </select>
+            <label>Task Priority</label>
+            <select value  = {priority} onChange = {(e) => setPriority(e.target.value)}>
+                <option value = "high">High</option>
+                <option value = "medium">Medium</option>
+                <option value = "low">Low</option>
             </select>
             <label>Due Date</label>
             <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>

@@ -76,8 +76,8 @@ function App() {
     setProjects([...projects, { id: Date.now(), title, description }]);
   };
 
-  const addTasks = (title, description, category, dueDate) => {
-    setTasks([...tasks, { id: Date.now(), title, description, completed: false, category, dueDate, completedAt: "" }]);
+  const addTasks = (title, description, category, dueDate, priority) => {
+    setTasks([...tasks, { id: Date.now(), title, description, completed: false, category, dueDate, completedAt: "" , priority}]);
   };
 
   const clearProjects = () => {
@@ -128,10 +128,10 @@ function App() {
     setSortOrder(!sortOrder);
   };
 
-  const editTask = (id, title, description, category, dueDate) => {
+  const editTask = (id, title, description, category, dueDate, priority) => {
     const updatedTasks = tasks.map(task => {
       if (task.id === id) {
-        return { ...task, title, description, category, dueDate };
+        return { ...task, title, description, category, dueDate, priority };
       }
       return task;
     });

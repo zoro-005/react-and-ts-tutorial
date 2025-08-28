@@ -11,12 +11,13 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
   const [description, setDescription] = useState(task.description);   
   const [category, setCategory] = useState(task.category); 
   const [dueDate, setDueDate] = useState(task.dueDate);
+  const [priority, setPriority] = useState(task.priority);
   const editForm = () => {
     setIsEditing(!isEditing);
   }
   const handleSubmit = (e) =>{
     e.preventDefault();
-    editTask(task.id, title, description, category, dueDate);
+    editTask(task.id, title, description, category, dueDate, priority);
     setIsEditing(false);
   }
   const handleDelete = (id) => {
@@ -36,6 +37,7 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
         <p>Category: {task.category}</p>
         <p>Due Date: {task.dueDate || "No due date"}</p>
         <p>Status: {task.completed ? "Completed" : "Incomplete"}</p>
+        <p>Priority: {task.priority}</p>
         {task.completed && task.completedAt && <p>Completed At: {task.completedAt}</p>}
         <button onClick = {editForm}>Edit task</button>
         <button onClick = {()=> {handleDelete(task.id)}}> Delete task</button>
@@ -52,6 +54,12 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
                 <option value = "personal">Personal</option>
                 <option value = "school">School</option>
                 <option value = "uncategorized">Uncategorized</option>
+            </select>
+            <label>Task Priority</label>
+            <select value = {priority} onChange = {(e)=> setPriority(e.target.value)}>
+              <option value = "high">High</option>
+              <option value = "medium">Medium</option>
+              <option value = "low">Low</option>
             </select>
             <label>Due Date</label>
             <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>

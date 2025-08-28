@@ -54,6 +54,7 @@ function TaskList({
           editTask={editTask}
           dueDate={task.dueDate}
           completedAt={task.completedAt}
+          priority = {task.priority}
         />
       ))}
     </div>
