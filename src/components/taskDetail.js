@@ -12,6 +12,7 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
   const [category, setCategory] = useState(task.category); 
   const [dueDate, setDueDate] = useState(task.dueDate);
   const [priority, setPriority] = useState(task.priority);
+  const [showConfirm, setShowConfirm] = useState(false);
   const editForm = () => {
     setIsEditing(!isEditing);
   }
@@ -20,11 +21,15 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
     editTask(task.id, title, description, category, dueDate, priority);
     setIsEditing(false);
   }
-  const handleDelete = (id) => {
-    const taskID = id;
-    navigate("/", {replace : true});
-    setTimeout(()=>{deleteTask(taskID)}, 1); 
+  const handleDelete = () => {
+    setShowConfirm(true);
   }
+  const confirmDelete = () => {
+    navigate("/", {replace : true})
+    setTimeout(()=>{deleteTask(task.id)}, 1);
+    setShowConfirm(false)
+  }
+
   if (!task) {
     return <div>Task not found</div>;
   }
@@ -40,7 +45,7 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
         <p>Priority: {task.priority}</p>
         {task.completed && task.completedAt && <p>Completed At: {task.completedAt}</p>}
         <button onClick = {editForm}>Edit task</button>
-        <button onClick = {()=> {handleDelete(task.id)}}> Delete task</button>
+        <button onClick = {()=> {handleDelete()}}> Delete task</button>
         <Link to="/">Back to Home</Link>
       </div>
       {isEditing && <form onSubmit = {handleSubmit} className = "task-form"> 
@@ -65,6 +70,13 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
             <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>
             <input className="form-input" type = "submit" value = "edit task"></input>
         </form>}
+        {showConfirm &&
+        <div className="confirm-dialog">
+          <p>Are you sure you want to delete this task?</p>
+          <button onClick={confirmDelete}>Yes</button>
+          <button onClick={() => setShowConfirm(false)}>No</button>
+        </div>
+        }
     </div>
   );
 }

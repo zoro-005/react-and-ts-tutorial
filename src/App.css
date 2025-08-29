@@ -141,3 +141,34 @@ button:hover {
   margin-top: 1rem;
   text-align: left;
 }
+
+.confirm-dialog {
+  background-color: #2a2a2a;
+  color: #e0e0e0;
+  padding: 15px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  max-width: 400px;
+  margin: 10px auto;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.confirm-dialog p {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.confirm-dialog button {
+  padding: 8px 16px;
+  margin: 0 5px;
+  background-color: #007bff;
+  color: #e0e0e0;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.confirm-dialog button:hover {
+  background-color: #0056b3;
+}
