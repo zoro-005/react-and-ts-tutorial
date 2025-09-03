@@ -1,3 +1,4 @@
+import { Task } from './types'
 import './App.css';
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
@@ -5,7 +6,7 @@ import Home from './components/home';
 import TaskDetail from './components/taskDetail';
 
 function App() {
-  const [isBioVisible, setIsBioVisible] = useState(false);
+  const [isBioVisible, setIsBioVisible] = useState(false);  
   const [projects, setProjects] = useState(() => {
     const saved = localStorage.getItem("projects");
     try {
@@ -15,7 +16,7 @@ function App() {
     }
   });
 
-  const [tasks, setTasks] = useState(() => {
+  const [tasks, setTasks] = useState<Task[]>(() => {
     const saved = localStorage.getItem("tasks");
     try {
       return saved ? JSON.parse(saved) : [];
@@ -32,7 +33,7 @@ function App() {
   const [sortOrder, setSortOrder] = useState(true);
   const [completionMessage, setCompletionMessage] = useState("");
 
-  const toggleTask = (id) => {
+  const toggleTask = (id: number) => {
     setTasks(tasks => {
       return tasks.map(task => {
         if (task.id === id) {
@@ -72,11 +73,11 @@ function App() {
     setIsBioVisible(!isBioVisible);
   };
 
-  const addProject = (title, description) => {
+  const addProject = (title: string, description: string): void => {
     setProjects([...projects, { id: Date.now(), title, description }]);
   };
 
-  const addTasks = (title, description, category, dueDate, priority) => {
+  const addTasks = (title: string, description: string, category: string, dueDate: string | undefined, priority: string): void => {
     setTasks([...tasks, { id: Date.now(), title, description, completed: false, category, dueDate, completedAt: "" , priority}]);
   };
 
@@ -90,12 +91,12 @@ function App() {
     setTasks([]);
   };
 
-  const deleteProject = (id) => {
+  const deleteProject = (id: number): void => {
     const updatedProjects = projects.filter(project => project.id !== id);
     setProjects(updatedProjects);
   };
 
-  const deleteTask = (id) => {
+  const deleteTask = (id: number): void => {
     const updatedTasks = tasks.filter(task => task.id !== id);
     setTasks(updatedTasks);
   };
@@ -128,7 +129,7 @@ function App() {
     setSortOrder(!sortOrder);
   };
 
-  const editTask = (id, title, description, category, dueDate, priority) => {
+  const editTask = (id: number, title: string, description: string, category: string, dueDate: string | undefined, priority: string): void=> {
     const updatedTasks = tasks.map(task => {
       if (task.id === id) {
         return { ...task, title, description, category, dueDate, priority };

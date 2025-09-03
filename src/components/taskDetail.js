@@ -13,6 +13,8 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
   const [dueDate, setDueDate] = useState(task.dueDate);
   const [priority, setPriority] = useState(task.priority);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
   const editForm = () => {
     setIsEditing(!isEditing);
   }
@@ -20,13 +22,18 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
     e.preventDefault();
     editTask(task.id, title, description, category, dueDate, priority);
     setIsEditing(false);
+    setSuccessMessage("Task Edited");
+    setTimeout(()=>{
+      setSuccessMessage("");
+    }, 3000);
   }
   const handleDelete = () => {
     setShowConfirm(true);
   }
   const confirmDelete = () => {
-    navigate("/", {replace : true})
-    setTimeout(()=>{deleteTask(task.id)}, 1);
+    setSuccessMessage("Task deleted successfully");
+    setTimeout(()=>{navigate("/", {replace : true});}, 3000);
+    setTimeout(()=>{deleteTask(task.id)}, 3500);
     setShowConfirm(false)
   }
 
@@ -70,13 +77,14 @@ function TaskDetail({ tasks, editTask, deleteTask }) {
             <input className = "form-input" type = "date" value = {dueDate} onChange ={(e) => setDueDate(e.target.value)}></input>
             <input className="form-input" type = "submit" value = "edit task"></input>
         </form>}
-        {showConfirm &&
-        <div className="confirm-dialog">
+        {showConfirm && (
+        <div className={`confirm-dialog ${showConfirm ? 'fade-in' : ''}`}>
           <p>Are you sure you want to delete this task?</p>
           <button onClick={confirmDelete}>Yes</button>
           <button onClick={() => setShowConfirm(false)}>No</button>
         </div>
-        }
+      )}
+        {successMessage && <div className="completion-message">{successMessage}</div>}
     </div>
   );
 }
